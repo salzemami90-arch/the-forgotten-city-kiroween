@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hello Haunted · The Lantern Maze</title>
+<script>window.__errs=[];addEventListener('error',function(e){__errs.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno);});</script>
+<style>
+  html,body{margin:0;height:100%;background:#040305;color:#efe4c8;font-family:Georgia,"Times New Roman",serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+  canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  canvas#c:active{cursor:grabbing}
+  .ui{position:fixed;z-index:5}
+  #goal{top:14px;left:50%;transform:translateX(-50%);max-width:min(560px,calc(100vw - 360px));padding:.42em 1.3em;border-radius:30px;border:1px solid rgba(214,170,80,.45);background:rgba(16,8,14,.72);text-align:center;pointer-events:none}
+  #goal small{display:block;font-size:9px;letter-spacing:.34em;color:#d6aa4a}
+  #goal b{display:block;font-size:clamp(13px,1.45vw,17px);font-weight:600;margin-top:1px}
+  #prompt{bottom:22px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 560px);min-width:160px;padding:.45em 1.3em;border-radius:24px;border:2px solid #e2b24a;background:rgba(36,10,18,.9);font-size:clamp(14px,1.5vw,18px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+  #caption{bottom:84px;left:50%;transform:translateX(-50%);max-width:min(720px,calc(100vw - 40px));text-align:center;font-style:italic;font-size:clamp(14px,1.6vw,19px);text-shadow:0 2px 12px #000,0 0 3px #000;opacity:0;transition:opacity .4s;pointer-events:none}
+  #controls{left:14px;bottom:14px;width:218px;padding:.6em .8em;border-radius:12px;border:1px solid rgba(214,170,80,.35);background:rgba(12,7,12,.72);font:13px/1.65 -apple-system,system-ui,sans-serif;color:#e6dcc2}
+  #controls h4{margin:0 0 .25em;font:600 10px -apple-system,system-ui,sans-serif;letter-spacing:.28em;color:#d6aa4a}
+  #controls kbd,#meter kbd{display:inline-block;min-width:1.4em;padding:0 .3em;margin-right:.15em;border-radius:4px;background:#efe0b8;color:#2a1400;font:700 11px -apple-system,system-ui,sans-serif;text-align:center;box-shadow:0 1px 0 #8a6a30}
+  #controls .off{opacity:.4}
+  #hintBtn{right:14px;bottom:14px;display:flex;align-items:center;gap:.45em;padding:.42em 1em .42em .55em;font:600 15px Georgia,serif;color:#f6e6bc;background:rgba(40,14,24,.92);border:1.5px solid rgba(226,178,74,.85);border-radius:999px;cursor:pointer}
+  #hintBtn b{width:1.4em;height:1.4em;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e2b24a;color:#2a1300}
+  #hintBtn:focus-visible,#lampBtn:focus-visible,#restartBtn:focus-visible{outline:3px solid #fff3c4;outline-offset:2px}
+  #hintCard{right:14px;bottom:62px;width:min(300px,calc(50vw - 40px));box-sizing:border-box;padding:.55em .85em .65em;font-size:14px;line-height:1.45;background:rgba(26,9,16,.94);border:1px solid rgba(214,170,80,.6);border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none}
+  #hintCard small{display:block;letter-spacing:.3em;font-size:9px;color:#d6aa4a;margin-bottom:.2em}
+  #meter{right:14px;top:14px;width:236px;padding:.55em .75em .6em;border-radius:12px;border:1px solid rgba(214,170,80,.35);background:rgba(12,7,12,.74);display:none;font:12px -apple-system,system-ui,sans-serif}
+  #meter h4{margin:0 0 .35em;font:600 10px -apple-system,system-ui,sans-serif;letter-spacing:.26em;color:#d6aa4a;display:flex;justify-content:space-between}
+  #pips{display:flex;gap:3px}
+  #pips span{flex:1;text-align:center;padding:.28em 0;border-radius:5px;background:#2a2224;color:#9a8f86;font-size:9.5px;letter-spacing:.06em;transition:background .25s,color .25s}
+  #pips span.on{color:#1a0c06;font-weight:700}
+  #lampRow{display:flex;align-items:center;justify-content:space-between;margin-top:.5em;gap:8px}
+  #lampBtn{flex:none;padding:.32em .8em;font:600 12px -apple-system,system-ui,sans-serif;color:#2a1300;background:linear-gradient(#ffe08a,#d8982a);border:1px solid #fff0c0;border-radius:8px;cursor:pointer}
+  #lampBtn.shut{background:rgba(60,30,20,.9);color:#f2dfae;border-color:rgba(214,170,80,.6)}
+  #keyIcon{display:none;color:#ffd36a;font-weight:700;letter-spacing:.1em}
+  #restartBtn{left:14px;top:14px;padding:.3em .9em;font:600 11px -apple-system,system-ui,sans-serif;letter-spacing:.12em;color:#d8c8a0;background:rgba(20,8,14,.6);border:1px solid rgba(214,170,80,.4);border-radius:8px;cursor:pointer}
+  #musicBtn{left:100px;top:14px;padding:.3em .9em;font:600 11px -apple-system,system-ui,sans-serif;letter-spacing:.08em;color:#d8c8a0;background:rgba(20,8,14,.6);border:1px solid rgba(214,170,80,.4);border-radius:8px;cursor:pointer}
+  #musicBtn[aria-pressed="false"]{opacity:.65}
+  #musicBtn:focus-visible{outline:3px solid #fff3c4;outline-offset:2px}
+  #porchInset{position:fixed;left:14px;top:64px;display:none;border:2px solid #9fffd0;border-radius:6px;pointer-events:none;z-index:4;box-shadow:0 0 18px rgba(120,255,190,.3)}
+  #porchInset b{position:absolute;left:6px;top:4px;font:700 11px "Courier New",monospace;color:#9fffd0;letter-spacing:.2em;text-shadow:0 0 4px #000}
+  #vig{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(160,10,20,.75) 100%);opacity:0}
+  #fade{position:fixed;inset:0;background:#000;pointer-events:none;z-index:30;opacity:0}
+  #dialog{left:50%;bottom:80px;transform:translateX(-50%);width:min(640px,calc(100vw - 40px));box-sizing:border-box;padding:.8em 1.1em;border-radius:14px;border:1px solid rgba(214,170,80,.55);background:rgba(10,8,16,.93);display:none;z-index:8}
+  #dialog .who{font:600 11px Georgia,serif;letter-spacing:.3em;color:#9fe6c8;text-transform:uppercase;margin-bottom:.3em}
+  #dialog .line{font-size:clamp(15px,1.7vw,19px);line-height:1.5}
+  #dialog .more{margin-top:.45em;font:11px -apple-system,system-ui,sans-serif;color:#a89c86;letter-spacing:.1em}
+  #crt{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;background:rgba(2,6,3,.72)}
+  #crt.on{display:flex}
+  #crtBox{width:min(560px,calc(100vw - 30px));padding:22px 26px 18px;border-radius:22px;background:#051208;border:10px solid #2b2620;box-shadow:0 0 0 2px #6a5a40,0 0 50px rgba(60,255,140,.25) inset,0 20px 60px #000;font:20px/1.5 "Courier New",monospace;color:#5dff9a;text-shadow:0 0 6px rgba(80,255,150,.8)}
+  #crtLog{min-height:5.2em;white-space:pre-wrap}
+  #crtRow{display:flex;align-items:center;gap:.5em;margin-top:.4em}
+  #crtIn{flex:1;min-width:0;font:inherit;color:#bfffd6;background:transparent;border:0;border-bottom:2px solid #2f8a52;outline:none;text-transform:uppercase;caret-color:#7dffb0}
+  #crtWords{margin-top:14px;font:12px -apple-system,system-ui,sans-serif;color:#7fcf9e}
+  #crtWords button,#crtBtns button{font:600 14px "Courier New",monospace;color:#5dff9a;background:#0a2412;border:1px solid #2f8a52;border-radius:6px;padding:.3em .8em;margin:.35em .35em 0 0;cursor:pointer}
+  #crtWords button:focus-visible,#crtBtns button:focus-visible{outline:2px solid #bfffd6}
+  #crtBtns{margin-top:10px}
+  #end{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:radial-gradient(ellipse at center,rgba(30,20,8,.6),rgba(3,2,2,.95))}
+  #end.on{display:flex}
+  #end h2{margin:0 0 .2em;font-size:clamp(28px,5vw,54px);letter-spacing:.08em;color:#ffe9b0;text-shadow:0 0 24px #c98a2a}
+  #end p{max-width:520px;font-size:16px;line-height:1.7;color:#e7dcc2}
+  #end button{margin-top:10px;padding:.5em 1.6em;font:600 17px Georgia,serif;color:#2a1300;background:linear-gradient(#ffe08a,#e0a02a);border:2px solid #fff3c4;border-radius:12px;cursor:pointer}
+  #title{position:fixed;left:0;right:0;top:16%;text-align:center;pointer-events:none;z-index:6;transition:opacity 1.2s}
+  #title small{display:block;letter-spacing:.5em;font-size:11px;color:#9fe6c8;margin-bottom:8px}
+  #title h1{margin:0;font-size:clamp(26px,4.4vw,52px);letter-spacing:.1em;text-shadow:0 2px 24px #000}
+  #tut{top:66px;left:50%;transform:translateX(-50%);max-width:min(520px,calc(100vw - 40px));padding:.5em 1.1em;border-radius:12px;border:2px solid #9fffd0;background:rgba(8,22,16,.9);font:600 clamp(14px,1.5vw,17px)/1.4 -apple-system,system-ui,sans-serif;color:#dfffee;text-align:center;display:none;pointer-events:none;box-shadow:0 0 18px rgba(120,255,190,.25)}
+  #tut kbd{display:inline-block;min-width:1.4em;padding:0 .35em;border-radius:4px;background:#dfffee;color:#06301c;font:700 13px -apple-system,system-ui,sans-serif}
+  @media (max-width:900px){ #tut{top:108px} }
+  #fatal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#040305;text-align:center;z-index:50;font-size:17px;line-height:2}
+  @media (max-width:900px){ #controls{width:180px;font-size:12px} #prompt{max-width:calc(100vw - 440px)} #goal{max-width:calc(100vw - 300px);top:56px} #meter{width:200px} }
+  @media (max-width:680px){ #controls{display:none} #prompt{max-width:calc(100vw - 160px)} }
+  @media (prefers-reduced-motion: reduce){ #caption,#prompt,#hintCard,#title{transition:none} }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Third-person view of a haunted carnival house"></canvas>
+<div id="vig"></div>
+<div id="title"><small>A HAUNTED HOUSE PLAYTEST</small><h1>Hello Haunted</h1></div>
+<div class="ui" id="goal" role="status" aria-live="polite"><small>NOW</small><b id="goalTxt"></b></div>
+<button class="ui" id="restartBtn" type="button">Restart</button>
+<button class="ui" id="musicBtn" type="button" aria-pressed="true" title="Music on or off (M)">♪ Music · M</button>
+<div class="ui" id="meter" aria-live="polite">
+  <h4><span>YOUR HAND</span><span id="keyIcon">⚷ BRASS KEY</span></h4>
+  <div id="pips"><span>BONE</span><span>SINEW</span><span>FLESH</span><span>SKIN</span><span>HUMAN</span></div>
+  <div id="lampRow"><span id="lampTxt">Lantern hooded</span><button id="lampBtn" class="shut" type="button">Open lantern · F</button></div>
+</div>
+<div class="ui" id="controls">
+  <h4>CONTROLS</h4>
+  <div><kbd>W</kbd><kbd>S</kbd> or <kbd>↑</kbd><kbd>↓</kbd> walk</div>
+  <div><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> turn</div>
+  <div>Drag the mouse to look</div>
+  <div><kbd>E</kbd> use what is in front of you</div>
+  <div id="ctlLamp" class="off"><kbd>F</kbd> open / hood the lantern</div>
+  <div><kbd>H</kbd> or the Hint button: a nudge</div>
+</div>
+<div class="ui" id="tut" role="status" aria-live="polite">Press <kbd>F</kbd> to open your lantern and reveal the chalk arrows on the floor.</div>
+<div class="ui" id="caption" aria-live="polite"></div>
+<div class="ui" id="prompt"></div>
+<div class="ui" id="dialog" role="dialog" aria-live="polite"><div class="who"></div><div class="line"></div><div class="more">E, Space or click to continue</div></div>
+<div class="ui" id="hintCard" role="status" aria-live="polite"><small id="hintLvl">HINT</small><span id="hintTxt"></span></div>
+<button class="ui" id="hintBtn" type="button"><b>?</b>Hint</button>
+<div id="crt" role="dialog" aria-label="The door screen">
+  <div id="crtBox">
+    <div id="crtLog"></div>
+    <div id="crtRow"><span>&gt;</span><input id="crtIn" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type your answer"></div>
+    <div id="crtWords">Rather tap? Pick a word:<br><button type="button" data-w="WORLD">WORLD</button><button type="button" data-w="FRIEND">FRIEND</button><button type="button" data-w="HAUNTED">HAUNTED</button><button type="button" data-w="THERE">THERE</button></div>
+    <div id="crtBtns"><button type="button" id="crtOk">ENTER ⏎</button><button type="button" id="crtBack">STEP BACK · ESC</button></div>
+  </div>
+</div>
+<div id="porchInset" aria-hidden="true"><b>PORCH</b></div>
+<div id="fade"></div>
+<div id="end"><h2>YOU STEPPED OUT</h2><p id="endTxt"></p><button id="again" type="button">Play again</button></div>
+<div id="fatal">Couldn’t start the 3D scene.<br>Make sure WebGL is enabled in Safari.</div>
+<script src="vendor/three.min.js?v=20251204b"></script>
+<!-- KIOSK-WALK-LIGHT-06: the city's own player model (js/kit.js, Kit.avatar: top hat, burgundy coat), loaded with the two FC fields it reads -->
+<script>window.FC = window.FC || { THREE: THREE, renderer: { capabilities: { getMaxAnisotropy: function () { return 4; } } } };</script>
+<script src="../js/kit.js?v=walk6"></script>
+<script src="js/music.js?v=chase5"></script>
+<script src="js/paint.js?v=20251204b"></script>
+<script src="js/world.js?v=20251204b"></script>
+<script src="js/actors.js?v=20251204b"></script>
+<script src="js/game.js?v=walk6"></script>
+<script>if(/[?&]qa=1/.test(location.search)){var s=document.createElement('script');s.src="tools/qa.js?v=20251204b";document.body.appendChild(s);}</script>
+</body>
+</html>

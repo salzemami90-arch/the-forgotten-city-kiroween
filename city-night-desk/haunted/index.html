@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haunted Room – backstage (playtest)</title>
+<style>
+  html,body{margin:0;height:100%;background:#060407;color:#f1e3c0;font-family:Georgia,"Times New Roman",serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;aspect-ratio:16/9;width:min(100vw,177.78vh);max-height:100vh}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .hud{position:absolute;font:600 clamp(10px,1.3vw,16px)/1.2 -apple-system,system-ui,sans-serif;letter-spacing:.06em;color:#c9b8d8;pointer-events:none}
+  #hud{left:1.2%;top:.8%} #stat{right:1.2%;top:.8%;text-align:right}
+  #prompt{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);padding:.4em 1.3em;font-size:clamp(12px,1.8vw,24px);background:#1b0f1ee8;border:2px solid #d9a441;border-radius:999px;pointer-events:none;white-space:nowrap;max-width:96%}
+  #prompt.bad{background:#6a1626f0;border-color:#ff8a7a} #prompt.good{background:#17402cf0;border-color:#8affc0} #prompt:empty{display:none}
+  #actions{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);display:flex;gap:1em}
+  .act,.big{padding:.45em 1.3em;font:inherit;font-size:clamp(13px,1.9vw,24px);color:#2a1300;background:linear-gradient(#ffe08a,#e0a02a);border:3px solid #fff3c4;border-radius:12px;cursor:pointer;box-shadow:0 0 18px #ffbf4a}
+  .act{display:none}
+  #term{position:absolute;left:10%;right:10%;top:9%;bottom:9%;background:#020802;border:3px solid #2bff6a;border-radius:6px;box-shadow:0 0 30px #1aff5a88;padding:1.2% 2%;display:flex;flex-direction:column;
+    font:clamp(12px,1.9vw,24px)/1.35 "Courier New",Courier,monospace;color:#33ff77;text-shadow:0 0 6px #1aff5a;-webkit-user-select:text;user-select:text}
+  #term.hide,.overlay.hide{display:none}
+  #termHead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2bff6a;padding-bottom:.4em;margin-bottom:.4em;font-size:.72em}
+  #termHead button{font:inherit;color:#33ff77;background:#031a0a;border:1px solid #2bff6a;padding:.15em .7em;margin-left:.5em;cursor:pointer}
+  #log{flex:1;margin:0;overflow:auto;white-space:pre-wrap;font:inherit}
+  #cmdRow{display:flex;align-items:center}
+  #cmd{flex:1;margin-left:.5em;background:transparent;border:0;outline:0;color:#baffcf;font:inherit;text-shadow:inherit;caret-color:#33ff77}
+  .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at center,#1a0c1ecc,#050206f2)}
+  .overlay h1{margin:0 0 .15em;font-size:clamp(26px,5vw,60px);letter-spacing:.08em;text-shadow:0 0 22px #c9822a}
+  .overlay .sub{letter-spacing:.3em;font-size:clamp(10px,1.2vw,15px);color:#b9a2c8;margin-bottom:1.4em}
+  .overlay p{max-width:30em;margin:.5em auto;font-style:italic;font-size:clamp(14px,1.7vw,22px);line-height:1.5}
+  .overlay ul{list-style:none;margin:1em 0;padding:0;font:clamp(12px,1.4vw,18px)/1.9 -apple-system,system-ui,sans-serif;color:#d8cdb8} .overlay b{color:#f0c96a}
+  #endStats{font:clamp(13px,1.6vw,20px)/1.8 -apple-system,system-ui,sans-serif;color:#d8ffe8;margin:1em 0}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="c" width="1280" height="720" aria-label="Backstage room with a terminal, a small puppet stage and a locked exit."></canvas>
+  <div id="hud" class="hud"></div><div id="stat" class="hud"></div>
+  <div id="actions"><button id="btnA" class="act" type="button"></button></div>
+  <div id="prompt" role="status" aria-live="polite"></div>
+
+  <div id="term" class="hide">
+    <div id="termHead"><span>STAGE-OS 0.9 · SIMULATED IN-GAME ASSISTANT (scripted, offline)</span>
+      <span><button id="btnHelp" type="button">Help</button><button id="btnLeave" type="button">Leave (Esc)</button></span></div>
+    <pre id="log"></pre>
+    <div id="cmdRow"><span>C:\THEATER&gt;</span><input id="cmd" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Terminal command"></div>
+  </div>
+
+  <div id="start" class="overlay"><div>
+    <h1>HAUNTED ROOM</h1><div class="sub">BACKSTAGE · PLAYTEST</div>
+    <p>The door shut behind you. The theater is still running a show nobody is watching.</p>
+    <ul><li><b>W A S D</b> / arrows walk · <b>E</b> use what glows</li>
+    <li>At the terminal: type, then <b>Enter</b> · <b>Esc</b> leaves</li>
+    <li>At the stage: drag with the mouse, or use arrow keys</li></ul>
+    <button id="startBtn" class="big" type="button">Step backstage (Enter)</button>
+  </div></div>
+  <div id="end" class="overlay hide"><div>
+    <h1>THE SHOW IS OVER</h1><div class="sub">YOU FOUND THE WAY OUT</div>
+    <div id="endStats"></div>
+    <button id="againBtn" class="big" type="button">Replay (Enter)</button>
+  </div></div>
+</div></div>
+<script src="js/game.js?v=1796383880"></script>
+<script src="tools/drive.js?v=1796384075"></script>
+</body>
+</html>

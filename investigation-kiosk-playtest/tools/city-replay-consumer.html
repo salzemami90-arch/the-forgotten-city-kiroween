@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>City replay consumer · replay-core check</title>
+<style>body{margin:20px;background:#120c0a;color:#eee;font:14px -apple-system,system-ui,sans-serif}canvas{background:#1c140e;border:1px solid #6a4a26;border-radius:8px}code,pre{font:12px "Courier New",monospace;color:#9fffc4}</style></head>
+<body>
+<h3>Isolated city-replay consumer (test page, not part of the kiosk)</h3>
+<p>Replays a representative echo recording in the city's own pose format (the parlor: plinth A at 30.4, 44.8 → crank at 41.4, 41.0) through <code>js/replay-core.js</code> two ways: the city's tick loop (<code>i++</code> every 1/60 s, like <code>city-final/mirror/js/game.js</code> line 254) and the kiosk's clock lookup (<code>frameAt(seconds)</code>). Both must agree every frame.</p>
+<canvas id="c" width="560" height="260"></canvas>
+<pre id="out">running…</pre>
+<script src="../js/replay-core.js"></script>
+<script>
+(function () {
+  var R = window.FCReplay, g = document.getElementById('c').getContext('2d');
+  function pose(t) { var a = { x: 30.4, z: 44.8 }, c = { x: 41.1, z: 41.0 }, u;
+    if (t < 4) { u = t / 4; return { x: a.x + (c.x - a.x) * u, z: a.z + (c.z - a.z) * u, yaw: -1.23 }; }
+    if (t < 6) return { x: c.x - .2, z: c.z, yaw: -1.57, hold: true };
+    u = Math.min(1, (t - 6) / 4); return { x: c.x + (a.x - c.x) * u, z: c.z + (a.z - c.z) * u, yaw: 1.91 }; }
+  var rec = R.record(10, pose), i = 0, mism = 0, holds = 0, t0 = null;
+  function sx(x) { return (x - 28) * 40; } function sz(z) { return (z - 38) * 30; }
+  function frame(ts) {
+    if (t0 === null) t0 = ts;
+    var want = Math.floor((ts - t0) / 1000 / R.DT);
+    while (i <= want && i < rec.s.length + 20) {                     // city style: one sample per tick
+      var a = R.echoRead(rec, i), b = R.echoRead(rec, R.frameAt(i * R.DT));   // kiosk style: clock → frame
+      if (a.x !== b.x || a.z !== b.z || a.hold !== b.hold || a.moving !== b.moving) mism++; if (a.hold) holds++;
+      i++;
+    }
+    var e = R.echoRead(rec, Math.min(i, rec.s.length - 1));
+    g.clearRect(0, 0, 560, 260); g.fillStyle = '#d6aa4a'; g.fillRect(sx(30.4) - 6, sz(44.8) - 6, 12, 12); g.fillStyle = '#4aff8a'; g.fillRect(sx(41.4) - 6, sz(41) - 6, 12, 12);
+    g.strokeStyle = 'rgba(255,226,160,.4)'; g.beginPath(); rec.s.forEach(function (s, k) { k ? g.lineTo(sx(s[1]), sz(s[2])) : g.moveTo(sx(s[1]), sz(s[2])); }); g.stroke();
+    g.fillStyle = e.hold ? '#4aff8a' : '#ffe2a0'; g.beginPath(); g.arc(sx(e.x), sz(e.z), 8, 0, 6.3); g.fill();
+    var done = i >= rec.s.length + 20;
+    document.getElementById('out').textContent = JSON.stringify({ frame: Math.min(i, rec.s.length - 1), clock: e.t, x: e.x, z: e.z, hold: e.hold, moving: e.moving, framesChecked: i, mismatches: mism, holdFrames: holds, result: done ? (mism === 0 ? 'PASS' : 'FAIL') : 'running' }, null, 1);
+    window.__consumer = { done: done, mismatches: mism, frames: i, holdFrames: holds };
+    if (!done) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

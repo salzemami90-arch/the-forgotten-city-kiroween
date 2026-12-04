@@ -1,0 +1,44 @@
+# Tasks · kiroween-review-08 verification (created and run for this package)
+
+These commands were run inside the final candidate, from its root, with Node v24.15.0 on macOS. The results below are what was actually printed.
+
+- [x] **1. Copy the two app folders with an explicit file list.**
+  - Excluded: `_recovery/`, `HANDOFF.md`, the old city `README.md`, `open-in-safari.command`, and the non-portable `investigation-kiosk-playtest/tools/verify-replay.js`. That last tool reads a `city-final/` folder that is not shipped; the original stays in the working project.
+  - Result: **56 app files**: 48 in `city-night-desk/` and 8 in `investigation-kiosk-playtest/`.
+- [x] **2. Compare source and copy bytes.**
+  - Command: `shasum -a 256` on the 56 files, in the working project and in the candidate, then `diff`.
+  - Result: identical.
+  - Manifest: `app-files.sha256` (56 lines). `shasum -a 256 -c` reports 56 OK and 0 failed.
+- [x] **3. Shared replay module.**
+  - Result: `city-night-desk/js/replay-core.js` and `investigation-kiosk-playtest/js/replay-core.js` share one SHA-256, `c0d01910b6bedd4ef732d192acc509c9604b68dedd6d6fb15e9d39b508b70989`.
+- [x] **4. `node city-night-desk/desk/tools/verify-replay.js`, against the real caller `city-night-desk/mirror/js/game.js` (md5 `fffd3e81bec7a14c2d0cf4392733c48a`).**
+  - Result: exit 0, `"ok": true`, 7/7 checks.
+  - The copied statements match the caller's lines 215, 244 and 254–255.
+  - 601 recorded samples were identical.
+  - Replay was identical over 631 frames.
+- [x] **5. `node city-night-desk/desk/tools/test-live.js` (node-only fixture facts, not a real run).**
+  - Result: exit 0, 36 PASS, 0 FAIL.
+- [x] **6. `node investigation-kiosk-playtest/tools/test-logic.js` (the standalone's fixed practice tapes).**
+  - Result: exit 0, 24 PASS, 0 FAIL.
+- [x] **7. Portability of every tool left in the candidate.**
+  - Method: every `require()` and `src=` in the 9 tool files was checked.
+  - Result: all resolve inside the candidate.
+  - Browser-only tools were not run here: the two `city-replay-consumer.html` pages, `lantern/tools/city-run.js`, `lantern/tools/qa.js` and `haunted/tools/drive.js`.
+- [x] **8. Personal data.**
+  - Command: `grep -rl` for home-directory paths, the username and temporary-folder paths.
+  - Result: 0 files.
+- [x] **9. Ignore files.**
+  - Result: no `.gitignore` or other `.*ignore` exists in the candidate or the two folders above it, so nothing hides `.kiro/`.
+- [x] **10. Licences.**
+  - Result: `THREE-LICENSE.txt` sits next to all three `three.min.js` copies (`city-night-desk/vendor`, `mirror/vendor`, `lantern/vendor`).
+- [x] **11. Candidate root and README links.**
+  - Result: the root holds only `README.md`, `LICENSE`, `.kiro/`, `city-night-desk/` and `investigation-kiosk-playtest/`.
+  - The private owner handoff is kept outside, as the sibling `kiroween-review-08-OWNER-HANDOFF.md`.
+  - All README relative links resolve.
+- [x] **13. Licence (KIRO-LICENSE-FINAL-09, owner-approved GPL-3.0-only).**
+  - `LICENSE` is the verbatim GNU GPL v3 text (gpl-3.0.txt): SHA-256 `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`, 674 lines, 35,149 bytes.
+  - Source: a local copy that is byte-identical (`cmp`) in three independent local distributions (xz, libidn2, gnutls).
+  - Compared with the SPDX reference text `GPL-3.0-only.txt` (from spdx/license-list-data, 34,674 bytes): after folding whitespace, curly quotes and `©`, all 5,644 words match except one. That word is the final link: GNU's text has `https://www.gnu.org/licenses/why-not-lgpl.html` where SPDX has `.../philosophy/why-not-lgpl.html`. The differences are formatting only; the terms are the same.
+  - README carries `SPDX-License-Identifier: GPL-3.0-only` for both app folders, version 3 only, and says three.js stays MIT.
+  - No source file, `THREE-LICENSE.txt` or copyright line was changed. The app manifest still verifies with 56 OK.
+- [ ] **12. Browser play.** Not run in this packaging step. The game files are byte-identical to the build the owner playtested in Safari.

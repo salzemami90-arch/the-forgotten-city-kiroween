@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Night Desk</title>
+<script>window.__errs=[];addEventListener('error',function(e){__errs.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno);});</script>
+<link rel="stylesheet" href="kiosk.css?v=live1">
+</head>
+<body>
+<div id="console">
+  <header id="bar">
+    <button id="homeBtn" class="key" type="button" hidden>← All cases</button>
+    <div id="brand"><small>THE FORGOTTEN CITY · <span id="runTag">NO RUN</span></small><b>THE NIGHT DESK</b></div>
+    <div id="caseHead" hidden><small id="casePlace"></small><b id="caseTitle"></b></div>
+    <div id="steps" hidden><span>1 Scrub &amp; switch cameras</span><span>2 Pin what you see</span><span>3 Choose a finding</span><span>4 Stamp</span></div>
+  </header>
+  <!-- the case shelf: only what this run caught; briefs only, no solutions -->
+  <section id="home">
+    <p class="intro">Tonight’s cameras caught these moments of your run. Pick one to investigate. Your progress on each tape is kept while you switch, and while you walk the city.</p>
+    <div id="cards"></div>
+    <p><button id="fileBtn" class="key" type="button" hidden>Compare stamped reports</button></p>
+    <p class="fine">Each camera view is a reconstruction drawn from what was recorded during this run (positions, presses, sounds and their times), not screen video.</p>
+  </section>
+  <section id="files" hidden><h3 class="ft">Stamped reports · read only</h3><div id="fileList"></div><button id="fileBack" class="key" type="button">← All cases</button></section>
+  <!-- the desk -->
+  <section id="desk" hidden>
+    <div id="left">
+      <div id="camRow" role="group" aria-label="Cameras"></div>
+      <div id="monitor"><canvas id="screen" width="800" height="450" aria-label="Camera reconstruction"></canvas><div id="obs" aria-live="polite"></div></div>
+      <div id="clockRow"><button id="playBtn" class="key" type="button">▶ Play</button><div id="clock" aria-live="off">00:00.00</div><button id="pinBtn" class="key gold" type="button">📌 Pin this moment · P</button></div>
+      <div id="lever" role="slider" tabindex="0" aria-label="Time lever" aria-valuemin="0" aria-valuenow="0"><div id="ticks"></div><div id="slot"></div><div id="handle"><i></i></div></div>
+      <div id="keysHelp">Drag the lever or use <kbd>←</kbd><kbd>→</kbd> (hold <kbd>Shift</kbd> for 1 s) · <kbd>Space</kbd> play / pause · <kbd>1</kbd> <kbd>2</kbd> cameras · <kbd>P</kbd> pin · <span class="sndKey">♪</span> marks a recorded sound</div>
+    </div>
+    <div id="right">
+      <div class="panel"><h3>Evidence board</h3><p id="guide" class="guide" role="status" aria-live="polite"></p><p class="hint">Pin saves the view on screen right now as one piece of evidence.</p><ol id="pins"></ol><p id="noPins" class="hint">No evidence yet. Pin moments from the cameras.</p></div>
+      <div class="panel"><h3>Finding</h3><div id="findings" role="radiogroup" aria-label="Finding"></div></div>
+      <div class="panel" id="reportPanel"><h3>Report</h3><p class="hint">Stamp submits your whole report: every pin plus your finding.</p><button id="stampBtn" type="button"><span>STAMP</span><b id="stampLbl">Press the stamp to submit</b></button><div id="verdict" role="status" aria-live="polite"></div></div>
+    </div>
+  </section>
+  <!-- the stamped report -->
+  <div id="sheet" hidden role="dialog" aria-labelledby="sheetTitle"><div id="paper"><small>CASE REPORT · THE NIGHT DESK</small><h2 id="sheetTitle"></h2><p id="sheetPlace"></p><p id="sheetText"></p><ul id="sheetPins"></ul><div id="stampMark">CASE CLOSED</div><button id="sheetClose" class="key" type="button">Back to the desk</button></div></div>
+</div>
+<script src="../js/replay-core.js?v=live1"></script>
+<script src="js/cases.js?v=live1"></script>
+<script src="js/draw.js?v=live1"></script>
+<script src="js/kiosk.js?v=live1"></script>
+</body>
+</html>
